@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/repair_request.dart';
-import '../services/mock_service.dart';
+import '../services/app_service.dart';
 import '../theme/app_colors.dart';
 
 // ------------------------------------------------------------------ helpers
@@ -576,9 +577,9 @@ class NotificationBell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: MockService.instance,
+      listenable: AppService.instance,
       builder: (context, _) {
-        final count = MockService.instance.unreadCount;
+        final count = AppService.instance.unreadCount;
         return IconButton(
           onPressed: onTap,
           icon: Badge(
@@ -586,6 +587,128 @@ class NotificationBell extends StatelessWidget {
             label: Text('$count'),
             child: const Icon(Icons.notifications_none_rounded,
                 color: AppColors.textDark),
+          ),
+        );
+      },
+    );
+  }
+}
+
+
+// ------------------------------------------------------- loading and errors
+
+/// Runs an API action with a spinner on screen. If it fails, the server's
+/// message is shown in a snackbar. Returns true when the action worked.
+Future<bool> runWithLoading(
+  BuildContext context,
+  Future<void> Function() action,
+) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final messenger = ScaffoldMessenger.of(context);
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(child: CircularProgressIndicator()),
+  );
+  String? error;
+  try {
+    await action();
+  } on ApiException catch (e) {
+    error = e.message;
+  } catch (e) {
+    error = 'Something went wrong. Please try again.';
+    if (kDebugMode) debugPrint('[runWithLoading] $e');
+  }
+  navigator.pop();
+  if (error != null) {
+    messenger.showSnackBar(SnackBar(content: Text(error)));
+    return false;
+  }
+  return true;
+}
+
+/// Shown inside a pull-to-refresh list when there is nothing to display:
+/// a spinner while loading, an error with Retry, or the empty message.
+class ListPlaceholder extends StatelessWidget {
+  final IconData icon;
+  final String message;
+
+  const ListPlaceholder({super.key, required this.icon, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppService.instance;
+    Widget content;
+    if (s.loading) {
+      content = const Center(child: CircularProgressIndicator());
+    } else if (s.loadError != null) {
+      content = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off_rounded,
+                  size: 48, color: AppColors.textMuted),
+              const SizedBox(height: 12),
+              Text(s.loadError!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.textMuted)),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: s.refreshAll,
+                child: const Text('Try again',
+                    style: TextStyle(color: AppColors.primary)),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      content = EmptyState(icon: icon, message: message);
+    }
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [const SizedBox(height: 80), content],
+    );
+  }
+}
+
+/// A small red banner at the top of a screen when loading failed.
+class LoadErrorBanner extends StatelessWidget {
+  const LoadErrorBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: AppService.instance,
+      builder: (context, _) {
+        final error = AppService.instance.loadError;
+        if (error == null) return const SizedBox.shrink();
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(
+                AppColors.error.withAlpha(25), Colors.white),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.error_outline_rounded,
+                  color: AppColors.error, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(error,
+                    style: const TextStyle(
+                        fontSize: 13, color: AppColors.textDark)),
+              ),
+              TextButton(
+                onPressed: AppService.instance.refreshAll,
+                child: const Text('Retry',
+                    style: TextStyle(color: AppColors.primary)),
+              ),
+            ],
           ),
         );
       },

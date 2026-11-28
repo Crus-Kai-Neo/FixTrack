@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../services/mock_service.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
@@ -19,6 +19,7 @@ class ProfileScreen extends StatelessWidget {
       danger: true,
     );
     if (!ok || !context.mounted) return;
+    AppService.instance.logout();
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -34,9 +35,9 @@ class ProfileScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
       ),
       body: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
-          final s = MockService.instance;
+          final s = AppService.instance;
           final isCustomer = s.role == UserRole.customer;
           return ListView(
             padding: const EdgeInsets.all(20),

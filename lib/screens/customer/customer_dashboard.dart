@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/repair_request.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
@@ -30,9 +30,9 @@ class CustomerDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
-          final s = MockService.instance;
+          final s = AppService.instance;
           final mine = s.customerRequests;
           final waiting =
               mine.where((r) => r.stage == RequestStage.estimateSent).toList();
@@ -45,7 +45,10 @@ class CustomerDashboard extends StatelessWidget {
           final recent = mine.where((r) => r.isCompleted).take(3).toList();
           final firstName = s.userName.split(' ').first;
 
-          return ListView(
+          return RefreshIndicator(
+            onRefresh: AppService.instance.refreshAll,
+            child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(20),
             children: [
               Row(
@@ -70,7 +73,9 @@ class CustomerDashboard extends StatelessWidget {
                   NotificationBell(onTap: onGoToNotifications),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              const LoadErrorBanner(),
+              const SizedBox(height: 8),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,6 +228,7 @@ class CustomerDashboard extends StatelessWidget {
                     ),
                   ),
             ],
+          ),
           );
         },
       ),

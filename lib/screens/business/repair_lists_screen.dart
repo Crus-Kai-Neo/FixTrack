@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/repair_request.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/shop_request_card.dart';
 import 'request_details_screen.dart';
@@ -26,10 +26,9 @@ class _RepairListsScreenState extends State<RepairListsScreen> {
         automaticallyImplyLeading: false,
       ),
       body: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
-          final booked =
-              MockService.instance.shopRequests.where((r) => r.isBooked).toList();
+          final booked = AppService.instance.shopBookings;
           final List<RepairRequest> list;
           if (_filter == 1) {
             list = booked.where((r) => r.isInProgress).toList();
@@ -49,31 +48,36 @@ class _RepairListsScreenState extends State<RepairListsScreen> {
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: list.isEmpty
-                    ? const EmptyState(
-                        icon: Icons.build_circle_outlined,
-                        message: 'No confirmed repairs yet.')
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                        itemCount: list.length,
-                        itemBuilder: (context, i) {
-                          final r = list[i];
-                          return ShopRequestCard(
-                            request: r,
-                            showEstimate: true,
-                            buttonText:
-                                r.isCompleted ? 'View Details' : 'Update Status',
-                            onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => r.isCompleted
-                                    ? RequestDetailsScreen(request: r)
-                                    : UpdateStatusScreen(request: r),
+                child: RefreshIndicator(
+                  onRefresh: AppService.instance.refreshAll,
+                  child: list.isEmpty
+                      ? const ListPlaceholder(
+                          icon: Icons.build_circle_outlined,
+                          message: 'No confirmed repairs yet.')
+                      : ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                          itemCount: list.length,
+                          itemBuilder: (context, i) {
+                            final r = list[i];
+                            return ShopRequestCard(
+                              request: r,
+                              showEstimate: true,
+                              buttonText: r.isCompleted
+                                  ? 'View Details'
+                                  : 'Update Status',
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => r.isCompleted
+                                      ? RequestDetailsScreen(request: r)
+                                      : UpdateStatusScreen(request: r),
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
+                            );
+                          },
+                        ),
+                ),
               ),
             ],
           );

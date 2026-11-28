@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/repair_request.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
@@ -49,12 +49,18 @@ class TrackRepairScreen extends StatelessWidget {
   }
 
   void _contactShop(BuildContext context, RepairRequest r) {
-    final shop = MockService.instance.shopById(r.shopId);
+    final shop = AppService.instance.shopByIdOrNull(r.shopId);
+    final phone = shop?.phone ?? '';
+    final address = shop?.address ?? '';
+    final lines = <String>[
+      phone.isEmpty ? 'Phone number not available.' : 'Phone: $phone',
+      if (address.isNotEmpty) 'Address: $address',
+    ];
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(shop.name),
-        content: Text('Phone: ${shop.phone}\nLocation: ${shop.location}'),
+        title: Text(r.shopName),
+        content: Text(lines.join('\n')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -70,10 +76,13 @@ class TrackRepairScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Track Repair')),
       body: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
           final r = request;
-          return ListView(
+          return RefreshIndicator(
+            onRefresh: AppService.instance.refreshAll,
+            child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
               AppCard(
@@ -198,6 +207,7 @@ class TrackRepairScreen extends StatelessWidget {
                         fontSize: 12, color: AppColors.textMuted)),
               ),
             ],
+          ),
           );
         },
       ),

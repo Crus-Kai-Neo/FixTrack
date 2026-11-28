@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import '../../services/mock_service.dart';
-import '../../theme/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../services/api_service.dart';
+import '../../services/app_service.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
@@ -18,6 +18,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _shopNameController = TextEditingController();
   final _addressController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
@@ -30,6 +31,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _shopNameController.dispose();
     _addressController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
@@ -68,16 +70,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
-    // TODO: replace with a real API call when the backend is ready.
-    await Future.delayed(const Duration(milliseconds: 800));
+    String? error;
+    try {
+      await AppService.instance.register(
+        fullName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        phone: _phoneController.text.trim(),
+        password: _passwordController.text,
+        role: _isCustomer ? UserRole.customer : UserRole.business,
+        shopName: _shopNameController.text.trim(),
+        address: _addressController.text.trim(),
+      );
+    } on ApiException catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'Something went wrong. Please try again.';
+    }
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    MockService.instance.login(
-      _isCustomer ? UserRole.customer : UserRole.business,
-      _emailController.text.trim(),
-      name: _nameController.text.trim(),
-    );
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
 
     Navigator.pushAndRemoveUntil(
       context,
@@ -107,12 +123,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 20),
                 AppTextField(
-                  label: _isCustomer ? 'Full Name' : 'Shop Name',
-                  hint: _isCustomer ? 'Your full name' : 'Your shop name',
+                  label: 'Full Name',
+                  hint: 'Your full name',
                   controller: _nameController,
                   validator: _required,
                 ),
                 if (!_isCustomer) ...[
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    label: 'Shop Name',
+                    hint: 'Your shop name',
+                    controller: _shopNameController,
+                    validator: _required,
+                  ),
                   const SizedBox(height: 16),
                   AppTextField(
                     label: 'Shop Address',
@@ -123,7 +146,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ],
                 const SizedBox(height: 16),
                 AppTextField(
-                  label: 'Phone Number',
+                  label: _isCustomer ? 'Phone Number' : 'Shop Contact Phone',
                   hint: '98XXXXXXXX',
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
@@ -158,12 +181,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   text: 'Create Account',
                   isLoading: _isLoading,
                   onPressed: _register,
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Demo mode: a new repair shop account shows the sample TechCare Repairs data.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-
                 ),
               ],
             ),

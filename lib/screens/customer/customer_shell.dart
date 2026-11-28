@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../services/mock_service.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../shared/notifications_screen.dart';
 import '../shared/profile_screen.dart';
@@ -18,6 +18,13 @@ class _CustomerShellState extends State<CustomerShell> {
   int _index = 0;
 
   @override
+  void initState() {
+    super.initState();
+    // Data was already loaded at login; this keeps it fresh when reopened.
+    AppService.instance.refreshAll();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
@@ -33,9 +40,9 @@ class _CustomerShellState extends State<CustomerShell> {
         ],
       ),
       bottomNavigationBar: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
-          final unread = MockService.instance.unreadCount;
+          final unread = AppService.instance.unreadCount;
           return NavigationBar(
             selectedIndex: _index,
             onDestinationSelected: (i) => setState(() => _index = i),

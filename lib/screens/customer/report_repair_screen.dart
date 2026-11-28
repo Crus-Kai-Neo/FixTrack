@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../models/repair_request.dart';
 import '../../models/shop.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
@@ -31,7 +32,6 @@ class _ReportRepairScreenState extends State<ReportRepairScreen> {
   String? _deviceType;
   String? _typeError;
   late Shop _shop;
-  bool _isLoading = false;
 
   @override
   void initState() {
@@ -48,29 +48,29 @@ class _ReportRepairScreenState extends State<ReportRepairScreen> {
 
   Future<void> _submit() async {
     final formOk = _formKey.currentState!.validate();
-    setState(() =>
-        _typeError = _deviceType == null ? 'Please select a device type' : null);
+    setState(() => _typeError =
+        _deviceType == null ? 'Please select a device type' : null);
     if (!formOk || _deviceType == null) return;
 
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
+    RepairRequest? created;
+    final ok = await runWithLoading(context, () async {
+      created = await AppService.instance.submitRequest(
+        deviceType: _deviceType!,
+        deviceModel: _modelController.text.trim(),
+        problem: _problemController.text.trim(),
+        shop: _shop,
+      );
+    });
+    if (!ok || !mounted) return;
 
-    final request = MockService.instance.submitRequest(
-      deviceType: _deviceType!,
-      deviceModel: _modelController.text.trim(),
-      problem: _problemController.text.trim(),
-      shop: _shop,
-    );
-    setState(() => _isLoading = false);
-
+    final reference = created?.id ?? '';
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         title: const Text('Request sent'),
         content: Text(
-            'Your reference number is ${request.id}.\n\n${_shop.name} will review your request and send you an estimate.'),
+            'Your reference number is $reference.\n\n${_shop.name} will review your request and send you an estimate.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -85,7 +85,9 @@ class _ReportRepairScreenState extends State<ReportRepairScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final shopNames = MockService.instance.shops.map((s) => s.name).toList();
+    final allShops = AppService.instance.shops;
+    final shopNames = allShops.map((s) => s.name).toList();
+    if (!shopNames.contains(_shop.name)) shopNames.add(_shop.name);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Report a Repair')),
@@ -139,16 +141,17 @@ class _ReportRepairScreenState extends State<ReportRepairScreen> {
                   hint: 'Select a repair shop',
                   value: _shop.name,
                   options: shopNames,
-                  onChanged: (name) => setState(() => _shop = MockService
-                      .instance.shops
-                      .firstWhere((s) => s.name == name)),
+                  onChanged: (name) {
+                    for (final s in allShops) {
+                      if (s.name == name) {
+                        setState(() => _shop = s);
+                        break;
+                      }
+                    }
+                  },
                 ),
                 const SizedBox(height: 28),
-                PrimaryButton(
-                  text: 'Submit Request',
-                  isLoading: _isLoading,
-                  onPressed: _submit,
-                ),
+                PrimaryButton(text: 'Submit Request', onPressed: _submit),
               ],
             ),
           ),

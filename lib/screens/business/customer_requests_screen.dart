@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/repair_request.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/shop_request_card.dart';
@@ -26,23 +26,23 @@ class _CustomerRequestsScreenState extends State<CustomerRequestsScreen> {
         automaticallyImplyLeading: false,
       ),
       body: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
-          final s = MockService.instance;
+          final s = AppService.instance;
           final all = s.shopRequests;
           final pending =
               all.where((r) => r.stage == RequestStage.pending).toList();
           final completed = all.where((r) => r.isCompleted).toList();
-          final list = _filter == 0
-              ? all
-              : (_filter == 1 ? pending : completed);
+          final list =
+              _filter == 0 ? all : (_filter == 1 ? pending : completed);
+          final shopName = s.shop?.name ?? s.userName;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: Text('${s.userName} · ${all.length} total requests',
+                child: Text('$shopName · ${all.length} total requests',
                     style: const TextStyle(color: AppColors.textMuted)),
               ),
               ChipRow(
@@ -56,29 +56,33 @@ class _CustomerRequestsScreenState extends State<CustomerRequestsScreen> {
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: list.isEmpty
-                    ? const EmptyState(
-                        icon: Icons.inbox_outlined,
-                        message: 'No requests here yet.')
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                        itemCount: list.length,
-                        itemBuilder: (context, i) {
-                          final r = list[i];
-                          return ShopRequestCard(
-                            request: r,
-                            buttonText: r.stage == RequestStage.pending
-                                ? 'Review Request'
-                                : 'View Details',
-                            onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      RequestDetailsScreen(request: r)),
-                            ),
-                          );
-                        },
-                      ),
+                child: RefreshIndicator(
+                  onRefresh: s.refreshAll,
+                  child: list.isEmpty
+                      ? const ListPlaceholder(
+                          icon: Icons.inbox_outlined,
+                          message: 'No requests here yet.')
+                      : ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                          itemCount: list.length,
+                          itemBuilder: (context, i) {
+                            final r = list[i];
+                            return ShopRequestCard(
+                              request: r,
+                              buttonText: r.stage == RequestStage.pending
+                                  ? 'Review Request'
+                                  : 'View Details',
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        RequestDetailsScreen(request: r)),
+                              ),
+                            );
+                          },
+                        ),
+                ),
               ),
             ],
           );

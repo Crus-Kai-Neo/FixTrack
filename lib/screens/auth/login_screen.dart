@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-import '../../services/mock_service.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../services/api_service.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_text_field.dart';
-import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 import '../business/business_shell.dart';
 import '../customer/customer_shell.dart';
@@ -20,8 +21,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  bool _isCustomer = true; // true = Customer, false = Repair Shop
   bool _isLoading = false;
 
   @override
@@ -39,7 +38,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) return 'Please enter your password';
-    if (value.length < 6) return 'Password must be at least 6 characters';
     return null;
   }
 
@@ -47,21 +45,31 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
-    // TODO: replace with a real API call when the backend is ready.
-    await Future.delayed(const Duration(milliseconds: 800));
+    String? error;
+    try {
+      await AppService.instance
+          .login(_emailController.text.trim(), _passwordController.text);
+    } on ApiException catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'Something went wrong. Please try again.';
+    }
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    MockService.instance.login(
-      _isCustomer ? UserRole.customer : UserRole.business,
-      _emailController.text.trim(),
-    );
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
 
+    // The server tells us who the user is, so we open the right app side.
+    final isCustomer = AppService.instance.role == UserRole.customer;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) =>
-            _isCustomer ? const CustomerShell() : const BusinessShell(),
+            isCustomer ? const CustomerShell() : const BusinessShell(),
       ),
     );
   }
@@ -102,17 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Text('Log in to manage your device repairs',
                       style: TextStyle(color: AppColors.textMuted)),
                 ),
-                const SizedBox(height: 28),
-                RoleSelector(
-                  isCustomer: _isCustomer,
-                  onChanged: (v) => setState(() => _isCustomer = v),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Demo mode: any valid email and a password of 6+ characters works.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 32),
                 AppTextField(
                   label: 'Email',
                   hint: 'name@example.com',
@@ -166,6 +164,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
+                if (kDebugMode)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Center(
+                      child: Text('Server: ${ApiService.instance.baseUrl}',
+                          style: const TextStyle(
+                              fontSize: 11, color: AppColors.textMuted)),
+                    ),
+                  ),
               ],
             ),
           ),

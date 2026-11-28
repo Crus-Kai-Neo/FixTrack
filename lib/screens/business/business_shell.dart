@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/repair_request.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../shared/profile_screen.dart';
 import 'business_dashboard.dart';
@@ -19,6 +19,13 @@ class _BusinessShellState extends State<BusinessShell> {
   int _index = 0;
 
   @override
+  void initState() {
+    super.initState();
+    // Data was already loaded at login; this keeps it fresh when reopened.
+    AppService.instance.refreshAll();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
@@ -31,9 +38,9 @@ class _BusinessShellState extends State<BusinessShell> {
         ],
       ),
       bottomNavigationBar: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
-          final pending = MockService.instance.shopRequests
+          final pending = AppService.instance.shopRequests
               .where((r) => r.stage == RequestStage.pending)
               .length;
           return NavigationBar(

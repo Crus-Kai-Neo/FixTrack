@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/repair_request.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
@@ -13,8 +13,10 @@ class RequestDetailsScreen extends StatelessWidget {
 
   const RequestDetailsScreen({super.key, required this.request});
 
-  void _accept(BuildContext context) {
-    MockService.instance.acceptRequest(request);
+  Future<void> _accept(BuildContext context) async {
+    final ok = await runWithLoading(
+        context, () => AppService.instance.acceptRequest(request));
+    if (!ok || !context.mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -23,15 +25,17 @@ class RequestDetailsScreen extends StatelessWidget {
   }
 
   Future<void> _reject(BuildContext context) async {
-    final ok = await confirmDialog(
+    final sure = await confirmDialog(
       context,
       title: 'Reject request?',
       message: 'The customer will be told that you cannot take this repair.',
       confirmText: 'Reject',
       danger: true,
     );
+    if (!sure || !context.mounted) return;
+    final ok = await runWithLoading(
+        context, () => AppService.instance.rejectRequest(request));
     if (!ok || !context.mounted) return;
-    MockService.instance.rejectRequest(request);
     Navigator.pop(context);
   }
 
@@ -71,7 +75,8 @@ class RequestDetailsScreen extends StatelessWidget {
           ),
         );
       case RequestStage.estimateSent:
-        return _note('Waiting for the customer to accept or reject your estimate.');
+        return _note(
+            'Waiting for the customer to accept or reject your estimate.');
       case RequestStage.estimateRejected:
         return _note('The customer rejected the estimate.');
       case RequestStage.rejected:
@@ -95,10 +100,11 @@ class RequestDetailsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Request Details')),
       body: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
           final r = request;
-          final hasEstimate = r.stage == RequestStage.estimateSent || r.isBooked;
+          final hasEstimate =
+              r.stage == RequestStage.estimateSent || r.isBooked;
           return Column(
             children: [
               Expanded(
@@ -111,10 +117,13 @@ class RequestDetailsScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Text('Repair #${r.id}',
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textMuted)),
+                              Flexible(
+                                child: Text('Repair #${r.id}',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textMuted)),
+                              ),
                               const Spacer(),
                               RequestChip(request: r),
                             ],
@@ -122,20 +131,31 @@ class RequestDetailsScreen extends StatelessWidget {
                           const SizedBox(height: 14),
                           Row(
                             children: [
-                              InitialsAvatar(name: r.customerName, radius: 20),
+                              InitialsAvatar(
+                                  name: r.customerName, radius: 20),
                               const SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Customer',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.textMuted)),
-                                  Text(r.customerName,
-                                      style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700)),
-                                ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text('Customer',
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColors.textMuted)),
+                                    Text(
+                                        r.customerName.isEmpty
+                                            ? 'Customer'
+                                            : r.customerName,
+                                        style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700)),
+                                    if (r.customerPhone.isNotEmpty)
+                                      Text(r.customerPhone,
+                                          style: const TextStyle(
+                                              fontSize: 13,
+                                              color: AppColors.textMuted)),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -159,7 +179,8 @@ class RequestDetailsScreen extends StatelessWidget {
                           const SizedBox(height: 14),
                           LabelValue(label: 'Device', value: r.deviceModel),
                           const SizedBox(height: 12),
-                          LabelValue(label: 'Device Type', value: r.deviceType),
+                          LabelValue(
+                              label: 'Device Type', value: r.deviceType),
                           const SizedBox(height: 12),
                           LabelValue(label: 'Problem', value: r.problem),
                         ],

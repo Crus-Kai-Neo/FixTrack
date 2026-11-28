@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/repair_request.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/common_widgets.dart';
@@ -30,15 +30,21 @@ class _SendEstimateScreenState extends State<SendEstimateScreen> {
     super.dispose();
   }
 
-  void _send() {
+  Future<void> _send() async {
     if (!_formKey.currentState!.validate()) return;
     final cost = int.parse(_costController.text.trim());
-    MockService.instance.sendEstimate(
-      widget.request,
-      cost,
-      _timeController.text.trim(),
-      _notesController.text.trim(),
+
+    final ok = await runWithLoading(
+      context,
+      () => AppService.instance.sendEstimate(
+        widget.request,
+        cost,
+        _timeController.text.trim(),
+        _notesController.text.trim(),
+      ),
     );
+    if (!ok || !mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Estimate sent to the customer')),
     );
@@ -64,9 +70,12 @@ class _SendEstimateScreenState extends State<SendEstimateScreen> {
                     children: [
                       Row(
                         children: [
-                          Text('Repair #${r.id}',
-                              style: const TextStyle(
-                                  fontSize: 12, color: AppColors.textMuted)),
+                          Flexible(
+                            child: Text('Repair #${r.id}',
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 12, color: AppColors.textMuted)),
+                          ),
                           const Spacer(),
                           RequestChip(request: r),
                         ],

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/repair_request.dart';
-import '../../services/mock_service.dart';
+import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
@@ -41,10 +41,10 @@ class _MyRepairsScreenState extends State<MyRepairsScreen> {
         automaticallyImplyLeading: false,
       ),
       body: ListenableBuilder(
-        listenable: MockService.instance,
+        listenable: AppService.instance,
         builder: (context, _) {
           final list =
-              MockService.instance.customerRequests.where(_matches).toList();
+              AppService.instance.customerRequests.where(_matches).toList();
           return Column(
             children: [
               const SizedBox(height: 4),
@@ -55,76 +55,83 @@ class _MyRepairsScreenState extends State<MyRepairsScreen> {
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: list.isEmpty
-                    ? const EmptyState(
-                        icon: Icons.build_circle_outlined,
-                        message: 'No repairs here yet.')
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                        itemCount: list.length,
-                        itemBuilder: (context, i) {
-                          final r = list[i];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: AppCard(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                          child: LabelValue(
-                                              label: 'Device',
-                                              value: r.deviceModel)),
-                                      Expanded(
-                                          child: LabelValue(
-                                              label: 'Repair Shop',
-                                              value: r.shopName)),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    children: [
-                                      Text('Repair #${r.id}',
-                                          style: const TextStyle(
-                                              fontSize: 12,
-                                              color: AppColors.textMuted)),
-                                      const SizedBox(width: 8),
-                                      RequestChip(request: r),
-                                    ],
-                                  ),
-                                  if (r.estimatedCost != null) ...[
-                                    const SizedBox(height: 10),
+                child: RefreshIndicator(
+                  onRefresh: AppService.instance.refreshAll,
+                  child: list.isEmpty
+                      ? const ListPlaceholder(
+                          icon: Icons.build_circle_outlined,
+                          message: 'No repairs here yet.')
+                      : ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                          itemCount: list.length,
+                          itemBuilder: (context, i) {
+                            final r = list[i];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: AppCard(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                     Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(
-                                            r.isCompleted
-                                                ? 'Total Cost'
-                                                : 'Estimated Cost',
-                                            style: const TextStyle(
-                                                color: AppColors.textMuted)),
-                                        Text(formatRs(r.estimatedCost),
-                                            style: const TextStyle(
-                                                fontWeight: FontWeight.w700)),
+                                        Expanded(
+                                            child: LabelValue(
+                                                label: 'Device',
+                                                value: r.deviceModel)),
+                                        Expanded(
+                                            child: LabelValue(
+                                                label: 'Repair Shop',
+                                                value: r.shopName)),
                                       ],
                                     ),
+                                    const SizedBox(height: 10),
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text('Repair #${r.id}',
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                  fontSize: 12,
+                                                  color: AppColors.textMuted)),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        RequestChip(request: r),
+                                      ],
+                                    ),
+                                    if (r.estimatedCost != null) ...[
+                                      const SizedBox(height: 10),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                              r.isCompleted
+                                                  ? 'Total Cost'
+                                                  : 'Estimated Cost',
+                                              style: const TextStyle(
+                                                  color: AppColors.textMuted)),
+                                          Text(formatRs(r.estimatedCost),
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.w700)),
+                                        ],
+                                      ),
+                                    ],
+                                    const SizedBox(height: 14),
+                                    PrimaryButton(
+                                      text: r.stage == RequestStage.estimateSent
+                                          ? 'Review Estimate'
+                                          : 'View Details',
+                                      outlined: true,
+                                      onPressed: () => openRepair(context, r),
+                                    ),
                                   ],
-                                  const SizedBox(height: 14),
-                                  PrimaryButton(
-                                    text: r.stage == RequestStage.estimateSent
-                                        ? 'Review Estimate'
-                                        : 'View Details',
-                                    outlined: true,
-                                    onPressed: () => openRepair(context, r),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
+                            );
+                          },
+                        ),
+                ),
               ),
             ],
           );

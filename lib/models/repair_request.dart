@@ -116,19 +116,24 @@ class RepairRequest {
     this.estimatedTime,
     this.shopNotes,
     this.status,
-  })  : submittedAt = submittedAt ?? DateTime.now(),
+  }) : submittedAt = submittedAt ?? DateTime.now(),
         updatedAt = updatedAt ?? submittedAt ?? DateTime.now();
 
   factory RepairRequest.fromJson(
-    Map<String, dynamic> j, {
-    String customerFallback = '',
-    String shopFallback = '',
-  }) {
+      Map<String, dynamic> j, {
+        String customerFallback = '',
+        String shopFallback = '',
+      }) {
     final requestStatus = str(j, ['request_status']).toLowerCase();
     final estimateStatus = str(j, ['estimate_status']).toLowerCase();
     final bookingId = strOrNull(j, ['booking_id']);
-    final status =
-        repairStatusFromText(strOrNull(j, ['repair_status', 'booking_status']));
+    final status = repairStatusFromText(
+      strOrNull(j, [
+        'current_repair_status',
+        'repair_status',
+        'booking_status',
+      ]),
+    );
 
     RequestStage stage;
     if (requestStatus == 'rejected') {
@@ -148,20 +153,24 @@ class RepairRequest {
     }
 
     final requestId = str(j, ['request_id', 'id']);
-    final submitted = dateOrNull(j, [
+    final submitted =
+        dateOrNull(j, [
+          'requested_at',
           'created_at',
           'submitted_at',
-          'request_date',
-          'booking_date',
+          'confirmed_at',
         ]) ??
-        DateTime.now();
+            DateTime.now();
     final time = strOrNull(j, ['estimated_completion_time', 'estimated_time']);
 
     return RepairRequest(
       requestId: requestId,
       id: str(j, ['reference_number'], requestId),
-      customerName:
-          str(j, ['customer_name', 'customer_full_name', 'full_name'], customerFallback),
+      customerName: str(j, [
+        'customer_name',
+        'customer_full_name',
+        'full_name',
+      ], customerFallback),
       customerPhone: str(j, ['customer_phone', 'customer_contact']),
       deviceType: str(j, ['device_type']),
       deviceModel: str(j, ['device_model']),
@@ -169,12 +178,13 @@ class RepairRequest {
       shopId: str(j, ['shop_id']),
       shopName: str(j, ['shop_name'], shopFallback),
       submittedAt: submitted,
-      updatedAt: dateOrNull(j, [
-            'updated_at',
-            'last_updated',
-            'status_updated_at',
-            'booking_updated_at',
-          ]) ??
+      updatedAt:
+      dateOrNull(j, [
+        'updated_at',
+        'confirmed_at',
+        'booking_confirmed_at',
+        'estimate_sent_at',
+      ]) ??
           submitted,
       stage: stage,
       estimateId: strOrNull(j, ['estimate_id']),

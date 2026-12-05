@@ -1,6 +1,4 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../services/api_service.dart';
 import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_text_field.dart';
@@ -126,21 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   isPassword: true,
                   validator: _validatePassword,
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text(
-                                'Password reset is not available in this version.')),
-                      );
-                    },
-                    child: const Text('Forgot Password?',
-                        style: TextStyle(color: AppColors.primary)),
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 28),
                 PrimaryButton(
                     text: 'Login', isLoading: _isLoading, onPressed: _login),
                 const SizedBox(height: 24),
@@ -164,15 +148,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
-                if (kDebugMode)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Center(
-                      child: Text('Server: ${ApiService.instance.baseUrl}',
-                          style: const TextStyle(
-                              fontSize: 11, color: AppColors.textMuted)),
-                    ),
-                  ),
               ],
             ),
           ),

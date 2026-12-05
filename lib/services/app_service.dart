@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/app_notification.dart';
 import '../models/app_user.dart';
@@ -26,6 +27,71 @@ class AppService extends ChangeNotifier {
 
   bool loading = false;
   String? loadError;
+  // ------------------------------------------------------ pop-up notifications
+
+  final StreamController<AppNotification> _popupController =
+  StreamController<AppNotification>.broadcast();
+  final Set<String> _seenNotificationIds = {};
+  bool _notificationsPrimed = false;
+  Timer? _pollTimer;
+
+  /// New notifications that should be shown as a pop-up banner.
+  Stream<AppNotification> get popups => _popupController.stream;
+
+  /// Checks the server for new notifications every 15 seconds.
+  void startPolling() {
+    if (_pollTimer != null) return;
+    _pollTimer = Timer.periodic(
+        const Duration(seconds: 15), (_) => pollNotifications());
+  }
+
+  void stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
+
+  /// Reloads only the notifications (quiet: never shows errors).
+  Future<void> pollNotifications() async {
+    if (!isLoggedIn) return;
+    try {
+      await _loadNotifications();
+      _announceNew();
+      notifyListeners();
+    } catch (_) {
+      // Ignore: the next check will try again.
+    }
+  }
+
+  /// Sends pop-ups for notifications we have not seen yet.
+  void _announceNew() {
+    if (!_notificationsPrimed) {
+      // First load after login: remember what already exists and show
+      // one short summary instead of many old pop-ups.
+      _notificationsPrimed = true;
+      for (final n in notifications) {
+        _seenNotificationIds.add(n.id);
+      }
+      final unread = unreadCount;
+      if (unread > 0) {
+        _popupController.add(AppNotification(
+          id: 'summary',
+          requestId: null,
+          message: unread == 1
+              ? 'You have 1 unread notification.'
+              : 'You have $unread unread notifications.',
+          time: DateTime.now(),
+          isRead: true,
+        ));
+      }
+      return;
+    }
+    // Oldest first, so pop-ups appear in the order things happened.
+    for (final n in myNotifications.reversed) {
+      if (_seenNotificationIds.add(n.id) && !n.isRead) {
+        _popupController.add(n);
+      }
+    }
+  }
 
   // ------------------------------------------------------------ simple getters
 
@@ -121,10 +187,17 @@ class AppService extends ChangeNotifier {
     bookings = [];
     notifications = [];
     loadError = null;
+    _seenNotificationIds.clear();
+    _notificationsPrimed = false;
+    notifyListeners();
     notifyListeners();
   }
 
   void logout() {
+    stopPolling();
+    _seenNotificationIds.clear();
+    _notificationsPrimed = false;
+    _api.token = null;
     _api.token = null;
     user = null;
     shop = null;
@@ -166,6 +239,8 @@ class AppService extends ChangeNotifier {
       await step(_loadCustomerRequests);
     }
     await step(_loadNotifications);
+    _announceNew();
+    startPolling();
 
     loadError = error;
     loading = false;

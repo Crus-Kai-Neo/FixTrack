@@ -5,7 +5,6 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 import 'track_repair_screen.dart';
 
-/// Figure 7 - FixTrack Repair Booked (confirmed booking).
 class RepairBookedScreen extends StatelessWidget {
   final RepairRequest request;
 

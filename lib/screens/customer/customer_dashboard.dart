@@ -8,7 +8,6 @@ import 'find_shops_screen.dart';
 import 'repair_estimate_screen.dart';
 import 'track_repair_screen.dart';
 
-/// Figure 3 - FixTrack Customer Dashboard.
 class CustomerDashboard extends StatelessWidget {
   final VoidCallback onGoToRepairs;
   final VoidCallback onGoToNotifications;

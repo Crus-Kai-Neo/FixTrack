@@ -6,7 +6,6 @@ import '../../widgets/shop_request_card.dart';
 import 'request_details_screen.dart';
 import 'update_status_screen.dart';
 
-/// Figure 9 - FixTrack Repair Lists (confirmed bookings on the business side).
 class RepairListsScreen extends StatefulWidget {
   const RepairListsScreen({super.key});
 

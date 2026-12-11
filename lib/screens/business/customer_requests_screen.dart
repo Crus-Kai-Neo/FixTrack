@@ -6,7 +6,6 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/shop_request_card.dart';
 import 'request_details_screen.dart';
 
-/// Figure 10 - FixTrack Customer Requests.
 class CustomerRequestsScreen extends StatefulWidget {
   const CustomerRequestsScreen({super.key});
 

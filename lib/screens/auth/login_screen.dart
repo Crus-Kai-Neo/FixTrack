@@ -7,7 +7,6 @@ import '../business/business_shell.dart';
 import '../customer/customer_shell.dart';
 import 'register_screen.dart';
 
-/// Figure 2 - FixTrack Login/Registration (login part).
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -61,7 +60,6 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // The server tells us who the user is, so we open the right app side.
     final isCustomer = AppService.instance.role == UserRole.customer;
     Navigator.pushReplacement(
       context,

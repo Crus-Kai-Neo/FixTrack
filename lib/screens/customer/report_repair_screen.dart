@@ -6,7 +6,6 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 
-/// Figure 5 - FixTrack Report a Repair.
 class ReportRepairScreen extends StatefulWidget {
   final Shop shop;
 

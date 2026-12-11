@@ -6,7 +6,6 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 import 'repair_booked_screen.dart';
 
-/// Figure 6 - FixTrack Repair Estimates (customer reviews an estimate).
 class RepairEstimateScreen extends StatefulWidget {
   final RepairRequest request;
 

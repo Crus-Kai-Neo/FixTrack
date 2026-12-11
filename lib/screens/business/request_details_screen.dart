@@ -7,7 +7,6 @@ import '../../widgets/primary_button.dart';
 import 'send_estimate_screen.dart';
 import 'update_status_screen.dart';
 
-/// Figure 11 - FixTrack Customer Request Details.
 class RequestDetailsScreen extends StatelessWidget {
   final RepairRequest request;
 

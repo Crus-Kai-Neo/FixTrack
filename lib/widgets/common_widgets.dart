@@ -176,8 +176,7 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// Chip that shows the right label for a request:
-/// the workflow stage before booking, the repair status after booking.
+
 class RequestChip extends StatelessWidget {
   final RepairRequest request;
 
@@ -376,7 +375,6 @@ class RoleSelector extends StatelessWidget {
   }
 }
 
-/// A tappable field that opens a bottom sheet list (a simple dropdown).
 class PickerField extends StatelessWidget {
   final String label;
   final String hint;
@@ -476,9 +474,7 @@ class PickerField extends StatelessWidget {
   }
 }
 
-/// Vertical step list used for the 5 repair statuses.
-/// currentIndex: -1 = nothing started, 0..4 = current step,
-/// steps.length = everything finished.
+
 class ProgressStepper extends StatelessWidget {
   final List<String> steps;
   final int currentIndex;
@@ -595,10 +591,7 @@ class NotificationBell extends StatelessWidget {
 }
 
 
-// ------------------------------------------------------- loading and errors
 
-/// Runs an API action with a spinner on screen. If it fails, the server's
-/// message is shown in a snackbar. Returns true when the action worked.
 Future<bool> runWithLoading(
   BuildContext context,
   Future<void> Function() action,
@@ -627,8 +620,7 @@ Future<bool> runWithLoading(
   return true;
 }
 
-/// Shown inside a pull-to-refresh list when there is nothing to display:
-/// a spinner while loading, an error with Retry, or the empty message.
+
 class ListPlaceholder extends StatelessWidget {
   final IconData icon;
   final String message;
@@ -674,7 +666,6 @@ class ListPlaceholder extends StatelessWidget {
   }
 }
 
-/// A small red banner at the top of a screen when loading failed.
 class LoadErrorBanner extends StatelessWidget {
   const LoadErrorBanner({super.key});
 

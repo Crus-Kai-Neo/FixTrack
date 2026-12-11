@@ -5,7 +5,7 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 import 'report_repair_screen.dart';
 
-/// Figure 4 - FixTrack Find Repair Shops.
+
 class FindShopsScreen extends StatefulWidget {
   const FindShopsScreen({super.key});
 

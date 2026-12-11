@@ -3,8 +3,6 @@ import '../../services/app_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
 
-/// PROPOSED screen (not one of the 13 documented figures).
-/// Shows the notifications the backend created for the logged-in user.
 class NotificationsScreen extends StatelessWidget {
   final bool showBack;
 

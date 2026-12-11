@@ -10,8 +10,6 @@ import 'api_service.dart';
 export '../models/app_user.dart';
 export 'api_service.dart' show ApiException;
 
-/// The app's single source of data. Screens read from here and call its
-/// methods; this class talks to the backend through [ApiService].
 class AppService extends ChangeNotifier {
   AppService._();
   static final AppService instance = AppService._();
@@ -19,15 +17,14 @@ class AppService extends ChangeNotifier {
   final ApiService _api = ApiService.instance;
 
   AppUser? user;
-  Shop? shop; // the repair shop owned by a logged-in business
+  Shop? shop;
   List<Shop> shops = [];
-  List<RepairRequest> requests = []; // customer: own / business: incoming
-  List<RepairRequest> bookings = []; // business: confirmed repairs
+  List<RepairRequest> requests = [];
+  List<RepairRequest> bookings = [];
   List<AppNotification> notifications = [];
 
   bool loading = false;
   String? loadError;
-  // ------------------------------------------------------ pop-up notifications
 
   final StreamController<AppNotification> _popupController =
   StreamController<AppNotification>.broadcast();
@@ -35,7 +32,6 @@ class AppService extends ChangeNotifier {
   bool _notificationsPrimed = false;
   Timer? _pollTimer;
 
-  /// New notifications that should be shown as a pop-up banner.
   Stream<AppNotification> get popups => _popupController.stream;
 
   /// Checks the server for new notifications every 15 seconds.
@@ -65,8 +61,7 @@ class AppService extends ChangeNotifier {
   /// Sends pop-ups for notifications we have not seen yet.
   void _announceNew() {
     if (!_notificationsPrimed) {
-      // First load after login: remember what already exists and show
-      // one short summary instead of many old pop-ups.
+
       _notificationsPrimed = true;
       for (final n in notifications) {
         _seenNotificationIds.add(n.id);
@@ -93,7 +88,6 @@ class AppService extends ChangeNotifier {
     }
   }
 
-  // ------------------------------------------------------------ simple getters
 
   bool get isLoggedIn => _api.token != null && user != null;
   UserRole get role => user?.role ?? UserRole.customer;

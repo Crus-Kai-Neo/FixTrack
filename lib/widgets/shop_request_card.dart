@@ -4,7 +4,6 @@ import '../theme/app_colors.dart';
 import 'common_widgets.dart';
 import 'primary_button.dart';
 
-/// Card used on the business side (dashboard, requests, repair lists).
 class ShopRequestCard extends StatelessWidget {
   final RepairRequest request;
   final String buttonText;

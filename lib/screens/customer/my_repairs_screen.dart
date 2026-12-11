@@ -6,7 +6,6 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 import 'track_repair_screen.dart';
 
-/// Customer repair list and history (opens Figure 8 - Track Repairs).
 class MyRepairsScreen extends StatefulWidget {
   const MyRepairsScreen({super.key});
 

@@ -6,7 +6,6 @@ import '../shared/profile_screen.dart';
 import 'customer_dashboard.dart';
 import 'my_repairs_screen.dart';
 
-/// Holds the customer's bottom navigation bar and the 4 tabs.
 class CustomerShell extends StatefulWidget {
   const CustomerShell({super.key});
 

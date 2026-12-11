@@ -6,9 +6,7 @@ import '../services/app_service.dart';
 import '../theme/app_colors.dart';
 import 'common_widgets.dart';
 
-/// Wraps the whole app and shows a banner that slides down from the top
-/// whenever a new notification arrives. Tap it to open the notifications,
-/// or swipe it up to dismiss it.
+
 class NotificationPopupHost extends StatefulWidget {
   final Widget? child;
   final GlobalKey<NavigatorState> navigatorKey;

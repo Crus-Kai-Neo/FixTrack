@@ -5,8 +5,7 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 import '../auth/login_screen.dart';
 
-/// PROPOSED screen (not one of the 13 documented figures).
-/// Shows basic account information and a log out button.
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 

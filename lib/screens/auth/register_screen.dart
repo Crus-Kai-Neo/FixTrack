@@ -7,7 +7,6 @@ import '../../widgets/primary_button.dart';
 import '../business/business_shell.dart';
 import '../customer/customer_shell.dart';
 
-/// Figure 2 - FixTrack Login/Registration (registration part).
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 

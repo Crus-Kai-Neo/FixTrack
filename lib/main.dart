@@ -19,7 +19,6 @@ class FixTrackApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       navigatorKey: navigatorKey,
-      // Shows the notification pop-up banner on top of every screen.
       builder: (context, child) =>
           NotificationPopupHost(navigatorKey: navigatorKey, child: child),
       home: const LoginScreen(),

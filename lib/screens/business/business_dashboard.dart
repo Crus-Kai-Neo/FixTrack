@@ -7,7 +7,6 @@ import '../../widgets/shop_request_card.dart';
 import '../shared/notifications_screen.dart';
 import 'request_details_screen.dart';
 
-/// Figure 14 - FixTrack Business-Sided Dashboard.
 class BusinessDashboard extends StatelessWidget {
   final VoidCallback onGoToRequests;
 

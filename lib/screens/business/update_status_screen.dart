@@ -5,8 +5,6 @@ import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 
-/// Figure 13 - FixTrack Update Customer Status.
-/// Uses the 5 official repair statuses (they only move forward).
 class UpdateStatusScreen extends StatefulWidget {
   final RepairRequest request;
 

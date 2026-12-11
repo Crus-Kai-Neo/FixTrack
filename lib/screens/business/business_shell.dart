@@ -7,7 +7,6 @@ import 'business_dashboard.dart';
 import 'customer_requests_screen.dart';
 import 'repair_lists_screen.dart';
 
-/// Holds the repair shop's bottom navigation bar and the 4 tabs.
 class BusinessShell extends StatefulWidget {
   const BusinessShell({super.key});
 

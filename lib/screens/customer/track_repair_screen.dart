@@ -6,8 +6,7 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/primary_button.dart';
 import 'repair_estimate_screen.dart';
 
-/// Opens the right screen for a request:
-/// the estimate screen if an estimate is waiting, otherwise the tracker.
+
 void openRepair(BuildContext context, RepairRequest r) {
   if (r.stage == RequestStage.estimateSent) {
     Navigator.push(context,
@@ -18,7 +17,6 @@ void openRepair(BuildContext context, RepairRequest r) {
   }
 }
 
-/// Figure 8 - FixTrack Track Repairs (customer follows repair progress).
 class TrackRepairScreen extends StatelessWidget {
   final RepairRequest request;
 
